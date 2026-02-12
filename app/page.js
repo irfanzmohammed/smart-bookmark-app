@@ -205,22 +205,23 @@ if (loading) {
       </p>
     </div>
 
-   
-   <div className="flex gap-5 mt-3 sm:mt-0 text-sm">
+   <div className="flex flex-wrap gap-4 mt-3 sm:mt-0 text-sm">
 
       <button
         onClick={() => {
           navigator.clipboard.writeText(bookmark.url);
           toast.success("URL copied!");
         }}
-        className="text-sm text-gray-500 hover:text-blue-600"
+      className="whitespace-nowrap text-sm text-gray-500 hover:text-blue-600"
+
       >
         Copy URL
       </button>
 
       <button
         onClick={() => handleDelete(bookmark.id)}
-        className="text-red-500 hover:text-red-600 text-sm font-medium"
+      className="whitespace-nowrap text-red-500 hover:text-red-600 text-sm font-medium"
+
       >
         Remove
       </button>

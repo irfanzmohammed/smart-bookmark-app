@@ -9,7 +9,7 @@ Users can sign in with Google, save personal bookmarks, and see changes update i
 ## 🚀 Live Demo
 
 > Deployed on Vercel  
-(Add your Vercel URL here after deployment)
+https://smart-bookmark-app-khaki.vercel.app
 
 ---
 
