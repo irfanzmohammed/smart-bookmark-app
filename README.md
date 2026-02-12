@@ -1,36 +1,170 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 🔖 Smart Bookmark App
 
-## Getting Started
+A simple, secure, and realtime bookmark manager built with **Next.js App Router**, **Supabase**, and **Tailwind CSS**.
 
-First, run the development server:
+Users can sign in with Google, save personal bookmarks, and see changes update instantly across multiple tabs.
+
+---
+
+## 🚀 Live Demo
+
+> Deployed on Vercel  
+(Add your Vercel URL here after deployment)
+
+---
+
+## 🛠 Tech Stack
+
+- **Next.js (App Router)**
+- **Supabase**
+  - Authentication (Google OAuth)
+  - PostgreSQL Database
+  - Realtime Subscriptions
+  - Row Level Security (RLS)
+- **Tailwind CSS**
+- **react-hot-toast** (for notifications)
+- **Vercel** (deployment)
+
+---
+
+## ✨ Features
+
+- 🔐 Google OAuth login (no email/password)
+- 📌 Add bookmarks (Title + URL)
+- 🔒 Bookmarks are private per user
+- 🔄 Realtime updates across tabs
+- ❌ Delete bookmarks
+- 📋 Copy URL with one click
+- 📱 Fully responsive design
+
+
+---
+
+## 🧱 Architecture
+
+- Built using **Next.js App Router**
+- Supabase client configured in `lib/supabase.js`
+- Realtime subscription using `postgres_changes`
+- Proper cleanup of realtime channels using `unsubscribe()`
+- Row Level Security enforced using policies
+- `REPLICA IDENTITY FULL` enabled for correct DELETE realtime events
+
+---
+
+## 🔐 Database Design
+
+Table: `bookmarks`
+
+Columns:
+- `id` (UUID, Primary Key)
+- `created_at` (timestamp)
+- `user_id` (UUID, foreign key → auth.users)
+- `title` (text, required)
+- `url` (text, required)
+
+RLS Policies:
+- Users can only SELECT their own bookmarks
+- Users can only INSERT their own bookmarks
+- Users can only DELETE their own bookmarks
+
+---
+
+## ⚙️ Local Setup
+
+1. Clone the repository:
+
+```bash
+git clone https://github.com/irfanzmohammed/smart-bookmark-app.git
+cd smart-bookmark-app
+```
+
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Create a `.env.local` file:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=your_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+```
+
+4. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## 🚀 Deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Deployed using **Vercel**.
 
-## Learn More
+Environment variables configured in Vercel dashboard:
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-To learn more about Next.js, take a look at the following resources:
+Google OAuth redirect URL updated to include:
+```
+https://your-vercel-url.vercel.app
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🧩 Challenges Faced & Solutions
 
-## Deploy on Vercel
+### 1️⃣ Realtime DELETE Not Syncing Across Tabs
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Problem:**  
+DELETE events were not propagating correctly to other tabs.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Cause:**  
+PostgreSQL does not replicate full row data for DELETE by default.
+
+**Solution:**  
+Enabled:
+
+```sql
+ALTER TABLE bookmarks REPLICA IDENTITY FULL;
+```
+
+This allowed Supabase Realtime to broadcast DELETE events properly.
+
+---
+
+
+### 2️⃣ WebSocket Realtime TIMED_OUT Errors
+
+**Problem:**  
+Realtime channel was repeatedly closing.
+
+**Cause:**  
+Incorrect policy configuration and improper cleanup.
+
+**Solution:**  
+- Verified RLS policies
+- Ensured proper `unsubscribe()` in `useEffect` cleanup
+
+---
+
+
+## 📌 Assignment Requirements Checklist
+
+- ✅ Google OAuth login only
+- ✅ Private bookmarks per user
+- ✅ Add bookmarks (title + URL)
+- ✅ Delete bookmarks
+- ✅ Realtime updates without refresh
+- ✅ Deployed on Vercel
+- ✅ Uses Next.js App Router
+- ✅ Uses Supabase Auth, DB, and Realtime
+
+---
+
+## 👨‍💻 Author
+
+Mohammed Irfan
+
